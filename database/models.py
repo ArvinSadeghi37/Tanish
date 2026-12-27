@@ -6,7 +6,7 @@ def add_item( item_name , item_category, item_unit):
     cursor = db.cursor()
     cursor.execute('''
         INSERT INTO Items( item_name , item_category , item_unit)
-        VALUES(?,?,?,?)''', ( item_name , item_category , item_unit))
+        VALUES(?,?,?)''', ( item_name , item_category , item_unit))
     
     try:
         db.commit()
@@ -130,3 +130,60 @@ def delete_model(id):
     finally:
         db.close()
 
+
+def add_item_to_model(model_id , item_id , quantity):
+    db = get_connection()
+    try:
+        cursor = db.cursor()
+        cursor.execute(''' INSERT INTO Model_Items (model_id , item_id , quantity) VALUES(?,?,?)''' , (model_id , item_id , quantity))
+        db.commit()
+    finally:
+        db.close()
+
+def get_model_items(model_id):
+    db = get_connection()
+    try:
+        cursor = db.cursor()
+        cursor.execute('''SELECT
+            Items.id, 
+            Items.item_name,
+            Items.item_category,
+            Items.item_unit,
+            Model_Items.quantity
+        FROM Model_Items 
+        INNER JOIN Items
+            ON Items.id = Model_Items.item_id 
+            WHERE Model_Items.model_id = ?
+            ''' ,  (model_id,))
+        
+        items_of_model = cursor.fetchall()
+        return items_of_model
+    
+    finally:
+        db.close()
+
+def update_model_item(model_id , item_id , quantity):
+    db = get_connection()
+    cursor = db.cursor()
+    try:
+        cursor.execute(''' UPDATE Model_Items SET QUANTITY = ? WHERE model_id=? AND item_id = ?''' ,(quantity , model_id , item_id))
+        affected = cursor.rowcount
+        db.commit()
+        return affected
+    finally:
+        db.close()
+
+def delete_item_from_model(model_id, item_id):
+    db = get_connection()
+    try:
+        cursor = db.cursor()
+        cursor.execute('''
+            DELETE FROM Model_Items
+            WHERE model_id = ? AND item_id = ?
+        ''', (model_id, item_id))
+
+        affected = cursor.rowcount
+        db.commit()
+        return affected
+    finally:
+        db.close()

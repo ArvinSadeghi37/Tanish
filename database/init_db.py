@@ -41,10 +41,13 @@ def init_db():
     )
     ''')
 
-    db.execute()
-    db.close()
+    try:
+        db.commit()
+    finally:
+        db.close()
 
+if __name__== "__main__":
+    init_db()
 
-
-
+ 
 
